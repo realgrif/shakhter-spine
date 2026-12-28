@@ -379,6 +379,19 @@ button:disabled:not(#strike){opacity:.55}
 #strike{position:relative;width:132px;height:132px;justify-self:center;flex:none;border:4px solid transparent;background:linear-gradient(#298385,#164961) padding-box,linear-gradient(#fcf7b3,#ffd15f 45%,#b5762b) border-box;box-shadow:0 6px 22px #03182370;border-radius:50%;color:#fff;font-size:20px;letter-spacing:-.02em;font-weight:700;line-height:1.1;text-shadow:0 0 12px #0008}
 #strike:before{content:'';position:absolute;inset:5px;border-radius:50%;border:2px solid #fcf6b2;border-bottom-color:#b8803e}
 #strike:disabled{filter:saturate(.6)}
+#action{position:relative;justify-self:center;display:grid}
+#strike.counting{visibility:hidden}
+#auto-count:not([hidden]){
+  position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:50%;background:radial-gradient(circle at 50% 20%,#226275,#0a3147 65%,#082337);
+  box-shadow:0 6px 22px #03182370,inset 0 0 0 1px #fff3;
+  font:700 13px/1.1 Inter,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;
+  color:#e5f7ff;text-shadow:0 1px 3px #041827;pointer-events:none;user-select:none
+}
+#auto-count::before{content:'';position:absolute;inset:7%;border-radius:50%;border:1px solid #bcfaff42}
+#auto-count svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:4;stroke:#ffffff26}
+#auto-ring{stroke:#ffda69;transition:stroke-dashoffset .32s ease-out}
+#auto-number{font-size:3.3em;font-weight:800;line-height:1.04;color:#ffdf75;text-shadow:0 2px 0 #67390f,0 0 14px #ffbd4240}
 .wallet{height:90px;min-width:0;justify-content:space-between;text-align:left;padding:12px 16px 12px 10px;margin-right:8px;border-radius:28px;gap:8px;font-family:Inter,sans-serif}
 .wallet span{flex-direction:column;align-items:start;flex:1;min-width:0}
 .wallet small{font-size:14px;text-transform:uppercase;font-weight:500}
@@ -386,12 +399,9 @@ button:disabled:not(#strike){opacity:.55}
 .wallet .desktop-wallet{margin-left:14px}.wallet span{border-right:1px solid #ffffff40}
 .mobile-wallet{display:none}
 #auto,#screen{justify-self:end}
-#auto{position:relative}
-#auto span:empty{display:none}
 #auto[aria-pressed=true]{background:#a03227}
 #auto[aria-pressed=true] img{display:none}
 #auto[aria-pressed=true]:before{content:'';width:12px;height:12px;background:white;border-radius:2px}
-#auto span:not(:empty){position:absolute;top:-7px;right:-4px;background:#ffd985;color:#2c2223;border-radius:12px;min-width:20px;padding:1px 3px;font-size:13px}
 #notice{position:absolute;top:calc(var(--statBottom,94px) + 10px);left:50%;transform:translateX(-50%);max-width:95%;width:max-content;text-align:center;background:#061420ee;border-radius:15px;padding:9px 14px;font-size:14px}
 dialog{background:linear-gradient(160deg,#18364f,#0a1a2a);border:1px solid #a4d5e644;border-radius:24px;color:#f6fbff;width:min(93vw,460px);max-height:85dvh;padding:23px;box-shadow:0 22px 80px #02071190}
 dialog::backdrop{background:#010a18bb;backdrop-filter:blur(4px)}
@@ -441,7 +451,8 @@ dialog h2{font-size:20px}.heading{justify-content:space-between}
  #menu span{display:inline;text-transform:uppercase;font:500 12px/16px Inter,sans-serif}
  #auto{grid-area:series;justify-self:start}
  #screen{grid-area:screen;justify-self:start}
- #strike{grid-area:strike;width:132px;height:132px;font-size:20px}
+ #action{grid-area:strike}
+ #strike{width:132px;height:132px;font-size:20px}
  .stake{grid-area:stake;justify-self:end;width:100%;padding:0;display:flex;flex-direction:column;justify-content:space-between;align-items:center;height:100%;max-width:77px;gap:0}
  .stake label{align-items:center;font:500 12px/16px Inter,sans-serif;gap:5px;width:100%}
  #more{order:-1}#amount{text-align:center;font:700 23px/1.1 Inter,sans-serif}
@@ -467,6 +478,7 @@ dialog h2{font-size:20px}.heading{justify-content:space-between}
  .panel{gap:5px}main{padding-bottom:6px}
  .dock{grid-template-rows:4px 36px 46px 36px 4px auto}
  #strike{width:108px;height:108px}
+ #auto-count:not([hidden]){font-size:11px}
  #auto,#screen,.stake button{width:35px;height:35px}
  #presets{margin-top:6px}#presets button{height:37px}
  .selection{padding-block:3px}
@@ -497,6 +509,8 @@ dialog h2{font-size:20px}.heading{justify-content:space-between}
  .frost{inset:4px 0}
  #menu{height:62px}
  #strike{width:74px;height:74px;font-size:12px;border-width:2px}
+ #auto-count:not([hidden]){font-size:9px}
+ #auto-number{font-size:2.55em}
  #strike:before{inset:3px;border-width:1px}
  .stake{padding-inline:7px;gap:3px;grid-template-columns:1fr 28px;grid-template-rows:28px 28px}
  .stake label,.wallet small{font-size:10px}#amount,.wallet b{font-size:17px}
@@ -704,10 +718,21 @@ const splash=document.getElementById('splash'),splashStarted=performance.now();
 <button class="round" id="less" aria-label="Уменьшить ставку"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJTeXMtMjQvQ2hldnJvbl9kb3duIj4KPHBhdGggaWQ9IlZlY3RvciAxIChTdHJva2UpIiBkPSJNMyA3TDQuMTMxMzcgNS44Njg2M0w4LjEwMTIyIDkuODM4NDhMMTIuMDcxMSA1Ljg2ODYzTDEzLjIwMjQgN0w4LjgwODMzIDExLjM5NDFDOC40MTc4IDExLjc4NDYgNy43ODQ2NCAxMS43ODQ2IDcuMzk0MTEgMTEuMzk0MUwzIDdaIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGNsaXAtcnVsZT0iZXZlbm9kZCIgZmlsbD0iI0VFRUZGMyIvPgo8L2c+Cjwvc3ZnPgo=" alt=""></button>
 </div>
 <div id="presets"></div>
-<button id="strike" disabled title="Удар киркой"><span>Загрузка…</span></button>
+<div id="action">
+  <button id="strike" disabled title="Удар киркой"><span>Загрузка…</span></button>
+  <output id="auto-count" hidden aria-live="polite" aria-atomic="true">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="47.5"/>
+      <circle id="auto-ring" cx="50" cy="50" r="47.5" pathLength="100" stroke-dasharray="100" transform="rotate(-90 50 50)"/>
+    </svg>
+    <span id="auto-label"></span>
+    <strong id="auto-number"></strong>
+    <span id="auto-unit"></span>
+  </output>
+</div>
 <button class="wallet" id="wallet" title="Баланс и история бросков" aria-label="Баланс и история бросков"><span><small>Демо-баланс</small><b id="balance">10 000</b></span>
 <img class="desktop-wallet" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiB2aWV3Qm94PSIwIDAgMjggMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJXYWxsZXQiIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8wXzEwMSkiPgo8cGF0aCBpZD0iU2tpbiAvIFJlcGxhY2UgUE5HIiBkPSJNMCAwSDI4VjI4SDBWMFoiIGZpbGw9IiM2MzczOEMiIGZpbGwtb3BhY2l0eT0iMC4xNiIvPgo8cGF0aCBpZD0iRmFsbGJhY2sgLyBWZWN0b3IgKGhpZGRlbikiIGQ9Ik0yMSA5LjMzMzMzVjguNEMyMSA3LjA5MzIyIDIxIDYuNDM5ODEgMjAuNzQ1NyA1Ljk0MDY5QzIwLjUyMiA1LjUwMTY0IDIwLjE2NSA1LjE0NDY5IDE5LjcyNiA0LjkyMDk5QzE5LjIyNjkgNC42NjY2NyAxOC41NzM1IDQuNjY2NjcgMTcuMjY2NyA0LjY2NjY3SDcuMjMzMzNDNS45MjY1NCA0LjY2NjY3IDUuMjczMTUgNC42NjY2NyA0Ljc3NDAyIDQuOTIwOTlDNC4zMzQ5NyA1LjE0NDY5IDMuOTc4MDIgNS41MDE2NCAzLjc1NDMyIDUuOTQwNjlDMy41IDYuNDM5ODEgMy41IDcuMDkzMjIgMy41IDguNFY5LjMzMzMzTTMuNSA5LjMzMzMzVjE5LjZDMy41IDIwLjkwNjggMy41IDIxLjU2MDIgMy43NTQzMiAyMi4wNTkzQzMuOTc4MDIgMjIuNDk4NCA0LjMzNDk3IDIyLjg1NTMgNC43NzQwMiAyMy4wNzlDNS4yNzMxNSAyMy4zMzMzIDUuOTI2NTQgMjMuMzMzMyA3LjIzMzMzIDIzLjMzMzNIMjAuNzY2N0MyMi4wNzM0IDIzLjMzMzMgMjIuNzI2OSAyMy4zMzMzIDIzLjIyNiAyMy4wNzlDMjMuNjY1IDIyLjg1NTMgMjQuMDIyIDIyLjQ5ODQgMjQuMjQ1NyAyMi4wNTkzQzI0LjUgMjEuNTYwMiAyNC41IDIwLjkwNjggMjQuNSAxOS42VjE4LjY2NjdNMy41IDkuMzMzMzNIMjAuNzY2N0MyMi4wNzM0IDkuMzMzMzMgMjIuNzI2OSA5LjMzMzMzIDIzLjIyNiA5LjU4NzY2QzIzLjY2NSA5LjgxMTM1IDI0LjAyMiAxMC4xNjgzIDI0LjI0NTcgMTAuNjA3NEMyNC41IDExLjEwNjUgMjQuNSAxMS43NTk5IDI0LjUgMTMuMDY2N1YxNE0yNC41IDE0SDIyLjE2NjdDMjAuODc4IDE0IDE5LjgzMzMgMTUuMDQ0NiAxOS44MzMzIDE2LjMzMzNDMTkuODMzMyAxNy42MjIgMjAuODc4IDE4LjY2NjcgMjIuMTY2NyAxOC42NjY3SDI0LjVNMjQuNSAxNFYxOC42NjY3IiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJ3aGl0ZSIvPgo8L2c+CjxkZWZzPgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzBfMTAxIj4KPHJlY3Qgd2lkdGg9IjI4IiBoZWlnaHQ9IjI4IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt=""><img class="mobile-wallet" src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiB2aWV3Qm94PSIwIDAgMTYgMTYiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJTeXMtMjQvV2FsbGV0Ij4KPHBhdGggaWQ9IlVuaW9uIiBkPSJNMTEuOTk5NCAyLjAwMDY1QzEzLjEwMiAyLjAwMDcyIDEzLjk5OTQgMi44OTgwMyAxMy45OTk0IDQuMDAwNjVWOS4zMzM2NkMxMy45OTk0IDEwLjQzNjMgMTMuMTAyIDExLjMzMzYgMTEuOTk5NCAxMS4zMzM3SDEwLjY2NjRWMTMuNjQ2MkMxMC42NjYzIDE0LjM2OTMgMTAuMjkyMSAxNS4wMTY2IDkuNjY2MzcgMTUuMzc4NkM5LjM1MzE4IDE1LjU1ODUgOS4wMDk1NSAxNS42NDkgOC42NjYzNyAxNS42NDkxQzguMzIyNDMgMTUuNjQ5MSA3Ljk3OTY2IDE1LjU1ODIgNy42NjYzNyAxNS4zNzc2TDIuNjY3MzUgMTIuNDg4OUMyLjI0MzM1IDEyLjI0NDMgMS45OTQzNSAxMS44MDg1IDIuMDAwMzUgMTEuMzI1OEwyLjAwMzI4IDExLjA1NDRWMy40NDY5NEMxLjk5MTI5IDMuMjk3IDIuMDA1NjIgMy4xNDIyMSAyLjA0NjI1IDIuOTg4OTNDMi4yMDQ5MiAyLjM5NzYgMi43MjIzNCAyLjAwMDY1IDMuMzM0MzQgMi4wMDA2NUgxMS45OTk0Wk0zLjMzMjM4IDExLjM0MzRMOC4zMzIzOCAxNC4yMjIzQzguNjMzNzIgMTQuMzk3IDguODk4NzEgMTQuMjc5NyA4Ljk5OTM4IDE0LjIyMjNDOS4wOTk1MSAxNC4xNjQyIDkuMzMyMzggMTMuOTkxNiA5LjMzMjM4IDEzLjY0NTJWOC43MjQyOEM5LjMzMjI1IDguNDg3MDkgOS4yMDM5OCA4LjI2NTQzIDguOTk3NDIgOC4xNDYxNkwzLjMzMjM4IDQuODc0NjdWMTEuMzQzNFpNNy45OTkzOCA5Ljk5OTY3QzguMzY3NTUgOS45OTk2OSA4LjY2NjM3IDEwLjI5ODUgOC42NjYzNyAxMC42NjY3QzguNjY2MzcgMTEuMDM0OCA4LjM2NzU1IDExLjMzMzYgNy45OTkzOCAxMS4zMzM3QzcuNjMxMTkgMTEuMzMzNyA3LjMzMjM4IDExLjAzNDkgNy4zMzIzOCAxMC42NjY3QzcuMzMyMzggMTAuMjk4NSA3LjYzMTE5IDkuOTk5NjcgNy45OTkzOCA5Ljk5OTY3Wk05LjY2NjM3IDYuOTkxODZDMTAuMjgzNCA3LjM0OTg0IDEwLjY2NjIgOC4wMTMyIDEwLjY2NjQgOC43MjQyOFY5Ljk5OTY3SDExLjk5OTRDMTIuMzY3MiA5Ljk5OTYgMTIuNjY2MiA5LjcwMDggMTIuNjY2NCA5LjMzMzY2VjMuOTk5NjdDMTIuNjY2MiAzLjYzMjUzIDEyLjM2NzIgMy4zMzM3MyAxMS45OTk0IDMuMzMzNjZIMy4zMzQzNEw5LjY2NjM3IDYuOTkxODZaIiBmaWxsPSIjRUVFRkYzIi8+CjwvZz4KPC9zdmc+Cg==" alt=""></button>
-<button class="round" id="auto" aria-label="Автоигра" aria-pressed="false" title="Автоигра"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJTeXMtMjQvU3VjY2VzcyI+CjxnIGlkPSJWZWN0b3IiPgo8cGF0aCBkPSJNMTIgMkM2LjQ4NiAyIDIgNi40ODYgMiAxMkMyIDE3LjUxNCA2LjQ4NiAyMiAxMiAyMkMxNy41MTQgMjIgMjIgMTcuNTE0IDIyIDEyQzIyIDYuNDg2IDE3LjUxNCAyIDEyIDJaTTEyIDIwQzcuNTg5IDIwIDQgMTYuNDExIDQgMTJDNCA3LjU4OSA3LjU4OSA0IDEyIDRDMTYuNDExIDQgMjAgNy41ODkgMjAgMTJDMjAgMTYuNDExIDE2LjQxMSAyMCAxMiAyMFoiIGZpbGw9IiNFRUVGRjMiLz4KPHBhdGggZD0iTTguOTQ4OTEgMTkuNDk5OUg2LjY5ODkxTDEwLjc5NTUgNy44NjM1OEgxMy4zOTc4TDE3LjUgMTkuNDk5OUgxNS4yNUwxMi4xNDIxIDEwLjI0OTlIMTIuMDUxMkw4Ljk0ODkxIDE5LjQ5OTlaTTkuMDIyNzcgMTQuOTM3NEgxNS4xNTkxVjE2LjYzMDZIOS4wMjI3N1YxNC45Mzc0WiIgZmlsbD0iI0VFRUZGMyIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" alt=""><span></span></button>
+<button class="round" id="auto" aria-label="Автоигра" aria-pressed="false" title="Автоигра"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJTeXMtMjQvU3VjY2VzcyI+CjxnIGlkPSJWZWN0b3IiPgo8cGF0aCBkPSJNMTIgMkM2LjQ4NiAyIDIgNi40ODYgMiAxMkMyIDE3LjUxNCA2LjQ4NiAyMiAxMiAyMkMxNy41MTQgMjIgMjIgMTcuNTE0IDIyIDEyQzIyIDYuNDg2IDE3LjUxNCAyIDEyIDJaTTEyIDIwQzcuNTg5IDIwIDQgMTYuNDExIDQgMTJDNCA3LjU4OSA3LjU4OSA0IDEyIDRDMTYuNDExIDQgMjAgNy41ODkgMjAgMTJDMjAgMTYuNDExIDE2LjQxMSAyMCAxMiAyMFoiIGZpbGw9IiNFRUVGRjMiLz4KPHBhdGggZD0iTTguOTQ4OTEgMTkuNDk5OUg2LjY5ODkxTDEwLjc5NTUgNy44NjM1OEgxMy4zOTc4TDE3LjUgMTkuNDk5OUgxNS4yNUwxMi4xNDIxIDEwLjI0OTlIMTIuMDUxMkw4Ljk0ODkxIDE5LjQ5OTlaTTkuMDIyNzcgMTQuOTM3NEgxNS4xNTkxVjE2LjYzMDZIOS4wMjI3N1YxNC45Mzc0WiIgZmlsbD0iI0VFRUZGMyIvPgo8L2c+CjwvZz4KPC9zdmc+Cg==" alt=""></button>
 <button class="round" id="screen" title="Во весь экран" aria-label="Во весь экран"><img src="data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJTeXMtMjQvQ2hhbmdlX1NpemVfT24iPgo8ZyBpZD0iVmVjdG9yIj4KPC9nPgo8cGF0aCBpZD0iVmVjdG9yXzIiIGQ9Ik0xNy4wMDI5IDNINy4wMDI5M0M0Ljc5NjkzIDMgMy4wMDI5MyA0Ljc5NSAzLjAwMjkzIDdWMTdDMy4wMDI5MyAxOS4yMDUgNC43OTY5MyAyMSA3LjAwMjkzIDIxSDE3LjAwMjlDMTkuMjA4OSAyMSAyMS4wMDI5IDE5LjIwNSAyMS4wMDI5IDE3VjdDMjEuMDAyOSA0Ljc5NSAxOS4yMDg5IDMgMTcuMDAyOSAzWk0xOS4wMDI5IDE3QzE5LjAwMjkgMTguMTA0IDE4LjEwNTkgMTkgMTcuMDAyOSAxOUg3LjAwMjkzQzUuODk5OTMgMTkgNS4wMDI5MyAxOC4xMDQgNS4wMDI5MyAxN1Y3QzUuMDAyOTMgNS44OTYgNS44OTk5MyA1IDcuMDAyOTMgNUgxNy4wMDI5QzE4LjEwNTkgNSAxOS4wMDI5IDUuODk2IDE5LjAwMjkgN1YxN1pNOS4wMDI5MyAxMkg3LjAwMjkzVjE1QzcuMDAyOTMgMTYuMTA0IDcuODk5OTMgMTcgOS4wMDI5MyAxN0gxMi4wMDI5VjE1SDkuMDAyOTNWMTJaTTE1LjAwMjkgN0gxMi4wMDI5VjlIMTUuMDAyOVYxMkgxNy4wMDI5VjlDMTcuMDAyOSA3Ljg5NiAxNi4xMDU5IDcgMTUuMDAyOSA3WiIgZmlsbD0id2hpdGUiLz4KPC9nPgo8L3N2Zz4K" alt=""></button>
 </section>
 <div id="notice" role="status"></div>
@@ -1081,7 +1106,7 @@ function embossed(tag,text,extra=''){
   type.append(depth,face);
   return type;
 }
-function resultText(net,remaining=null,insufficient=false){
+function resultText(net,insufficient=false){
   const win=net>0,ice=win&&!!motion?.rare;
   const live=!!motion&&!reduce.matches;
   const sign=document.createElement('div'),title=document.createElement('div');
@@ -1090,10 +1115,10 @@ function resultText(net,remaining=null,insufficient=false){
   sign.append(title,embossed('b',(win?'+':net<0?'−':'')+fmt(Math.abs(net)),'result-amount'));
   outcome.className=(ice?'ice':net<0?'loss':'gold')+(live?' live':'');
   outcome.replaceChildren(sign);
-  if(remaining!==null){
+  if(insufficient){
     const caption=document.createElement('small');
     caption.className='remaining';
-    caption.textContent=throwsRemaining(remaining)+(insufficient?' · Мало монет':'');
+    caption.textContent='Серия остановлена · Мало монет';
     outcome.append(caption);
   }
   if(live)reveal={win,ice,start:performance.now(),bits:makeBurst(win)};
@@ -1267,7 +1292,7 @@ const mobile=matchMedia('(max-width:710px) and (min-height:541px),(max-width:559
 function placeWallet(){
   const wallet=byId('wallet');
   if(mobile.matches)document.querySelector('header').append(wallet);
-  else strike.after(wallet);
+  else byId('action').after(wallet);
 }
 mobile.addEventListener('change',placeWallet);placeWallet();
 const ways=n=>6-Math.abs(7-n);
@@ -1279,18 +1304,28 @@ function random(limit){
   do{crypto.getRandomValues(u)}while(u[0]>=Math.floor(4294967296/limit)*limit);
   return u[0]%limit;
 }
-let autoLeft=0,autoTimer;
-const auto=byId('auto');
+let autoLeft=0,autoTotal=0,autoTimer;
+const auto=byId('auto'),counter=byId('auto-count');
+const moveForms=new Intl.PluralRules('ru');
 function updateAuto(){
   auto.disabled=!ready||(!autoLeft&&(busy||!state.coins));
   auto.setAttribute('aria-pressed',!!autoLeft);
   auto.title=autoLeft?'Остановить серию':'Автоигра';
   auto.setAttribute('aria-label',auto.title);
-  auto.querySelector('span').textContent=autoLeft?String(autoLeft):'';
+  // Keep the disabled button's footprint, even between throws and on the final zero.
+  counter.hidden=!autoTotal;
+  strike.classList.toggle('counting',!!autoTotal);
+  if(!autoTotal)return;
+  byId('auto-ring').style.strokeDashoffset=100*(autoTotal-autoLeft)/autoTotal;
+  const number=byId('auto-number');
+  if(number.textContent===String(autoLeft))return;
+  const form=moveForms.select(autoLeft);
+  byId('auto-label').textContent=form==='one'?'Остался':'Осталось';
+  number.textContent=autoLeft;
+  byId('auto-unit').textContent=form==='one'?'ход':form==='few'?'хода':'ходов';
 }
 function stopAuto(){
-  clearTimeout(autoTimer);autoLeft=0;
-  byId('outcome').querySelector('.remaining')?.remove();
+  clearTimeout(autoTimer);autoLeft=autoTotal=0;
   refresh();
 }
 auto.onclick=()=>{
@@ -1300,7 +1335,7 @@ auto.onclick=()=>{
   panel.innerHTML='<p>Выберите число ударов. Ставка на каждый удар — '+fmt(stake)+' монет. Кнопка «Стоп» завершит серию после текущего удара.</p><div class="auto-choices"></div>';
   for(const n of [5,10,20]){
     const button=document.createElement('button');button.textContent=n;
-    button.onclick=()=>{modal.close();autoLeft=n;roll()};
+    button.onclick=()=>{modal.close();autoLeft=autoTotal=n;roll()};
     panel.querySelector('.auto-choices').append(button);
   }
 };
@@ -1345,12 +1380,6 @@ function clearOutcome(){
   byId('sum').textContent='Нужно '+chosen;
   if(state.history.length)showDice(state.history[0].a,state.history[0].b);
   for(const node of board.children)node.classList.remove('match','miss');
-}
-const throwForms=new Intl.PluralRules('ru');
-function throwsRemaining(n){
-  const form=throwForms.select(n);
-  if(form==='one')return 'Остался '+n+' бросок';
-  return 'Осталось '+n+(form==='few'?' броска':' бросков');
 }
 function viewHistory(index){
   if(busy||autoLeft||!state.history[index])return;
@@ -1541,12 +1570,13 @@ function roll(){
       autoLeft=insufficient?0:autoLeft-1;
       updateAuto();
     }
-    resultText(net,inSeries?autoLeft:null,insufficient);
+    resultText(net,insufficient);
     playSound(win?(motion.rare?'gem':'win'):'lose');
   },625);
   setTimeout(()=>{
     busy=false;byId('dice').classList.remove('throw');
     if(autoLeft)autoTimer=setTimeout(roll,460);
+    else autoTotal=0;
     stake=Math.min(stake,state.coins);refresh();
   },ROUND*1000);
 }
